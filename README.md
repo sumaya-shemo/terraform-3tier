@@ -195,7 +195,7 @@ All should return empty. Only the state bucket created by `bootstrap/` remains.
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `region` | `string` | `"us-east-1"` | AWS region |
+| `region` | `string` | `"ap-southeast-2"` | AWS region |
 | `project` | `string` | `"three-tier"` | Project name (tag and name prefix) |
 | `owner` | `string` | n/a (required) | Owner tag |
 | `environment` | `string` | n/a (required) | `dev`, `stage` or `prod` (validated) |
