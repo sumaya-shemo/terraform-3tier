@@ -1,0 +1,36 @@
+#!/bin/bash
+dnf install -y httpd mariadb105 jq cronie
+systemctl enable --now httpd crond
+
+cat > /usr/local/bin/render-page.sh <<'EOS'
+#!/bin/bash
+TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+md() { curl -s -H "X-aws-ec2-metadata-token: $TOKEN" "http://169.254.169.254/latest/meta-data/$1"; }
+ID=$(md instance-id)
+AZ=$(md placement/availability-zone)
+IP=$(md local-ipv4)
+HOST=$(hostname -f)
+
+DBSTATUS="NOT CONNECTED"
+SECRET=$(aws secretsmanager get-secret-value --region ${region} --secret-id ${secret_arn} --query SecretString --output text 2>/dev/null)
+DBUSER=$(echo "$SECRET" | jq -r .username)
+DBPASS=$(echo "$SECRET" | jq -r .password)
+if mysql --connect-timeout=5 -h ${db_host} -u "$DBUSER" -p"$DBPASS" -e "SELECT 1" >/dev/null 2>&1; then
+  DBSTATUS="CONNECTED"
+fi
+
+cat > /var/www/html/index.html <<EOF
+<html><body style="font-family:sans-serif">
+<h1>Three-Tier App</h1>
+<p><b>Hostname:</b> $HOST</p>
+<p><b>Instance ID:</b> $ID</p>
+<p><b>Private IP:</b> $IP</p>
+<p><b>Availability Zone:</b> $AZ</p>
+<p><b>Database:</b> $DBSTATUS</p>
+</body></html>
+EOF
+EOS
+chmod +x /usr/local/bin/render-page.sh
+
+/usr/local/bin/render-page.sh
+echo "* * * * * root /usr/local/bin/render-page.sh" > /etc/cron.d/render-page
