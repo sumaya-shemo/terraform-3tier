@@ -244,12 +244,27 @@ The NAT Gateway and the RDS instance are the main costs. Run `terraform destroy`
 | `terraform destroy` fails on S3 bucket | That is the bootstrap bucket; it is intentionally kept |
 
 ## Screenshots
+ ###S3 Bucket
 ![S3 Bucket](screenshots/S3_Bucket.png)
+
+### Terraform Apply
 ![Terraform Apply](screenshots/terraform_apply.png)
+
+### Terraform Output
 ![Terraform Output](screenshots/terraform_output.png)
+
+### Prove Requirements
 ![Prove Requirements](screenshots/prove_requirements.png)
+
+### EC2
 ![EC2](screenshots/ec2.png)
+
+### Route Table
 ![Route Table](screenshots/Route_tb.png)
+
+### Private Server Timeout
 ![private Server Timeout](screenshots/private_server_timeout.png)
+
+### Terraform Destroyed
 ![Terraform Destroyed](screenshots/terraform_destroyed.png)
 
